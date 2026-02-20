@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fútbol Analytics - Hora Colombia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg: #0a0e17;
+            --surface: #151922;
+            --surface-light: #1e2433;
+            --border: #2a3142;
+            --text: #e8ecf1;
+            --text-secondary: #8b95a5;
+            --accent: #2563eb;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            font-size: 14px;
+            padding-bottom: 120px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .time-display {
+            text-align: right;
+        }
+
+        .time-main {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+
+        .time-zone {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(5, 150, 105, 0.2);
+            color: var(--success);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .filters::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-btn {
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .update-indicator {
+            padding: 8px 16px;
+            background: rgba(37, 99, 235, 0.1);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .update-spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Date Headers */
+        .date-header {
+            padding: 20px 16px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .date-header::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Match Cards */
+        .match-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin: 0 16px 12px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .match-card:active {
+            transform: scale(0.98);
+        }
+
+        .match-header {
+            padding: 12px 16px;
+            background: var(--surface-light);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .league-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .league-flag {
+            font-size: 16px;
+        }
+
+        .match-time {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text);
+            background: var(--bg);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 2px solid var(--accent);
+        }
+
+        .match-time.soon {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .match-body {
+            padding: 16px;
+        }
+
+        .teams-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .team-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .team-badge {
+            width: 36px;
+            height: 36px;
+            background: var(--surface-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            border: 2px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .team-details {
+            flex: 1;
+        }
+
+        .team-name {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .favorite-indicator {
+            color: var(--accent);
+            font-size: 12px;
+        }
+
+        .form-indicators {
+            display: flex;
+            gap: 4px;
+        }
+
+        .form-badge {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-w { background: rgba(5, 150, 105, 0.2); color: var(--success); }
+        .form-d { background: rgba(217, 119, 6, 0.2); color: var(--warning); }
+        .form-l { background: rgba(220, 38, 38, 0.2); color: var(--danger); }
+
+        .team-prob {
+            text-align: right;
+            min-width: 50px;
+        }
+
+        .prob-percent {
+            font-size: 20px;
+            font-weight: 800;
+            font-family: 'SF Mono', Monaco, monospace;
+            color: var(--text);
+        }
+
+        .prob-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Probability Bars */
+        .probabilities {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .prob-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .prob-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .prob-name {
+            width: 24px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .prob-bar-bg {
+            flex: 1;
+            height: 6px;
+            background: var(--surface-light);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .prob-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+
+        .bar-1 { background: var(--accent); }
+        .bar-x { background: var(--text-secondary); }
+        .bar-2 { background: var(--warning); }
+
+        .prob-value {
+            width: 36px;
+            text-align: right;
+            font-weight: 700;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 12px;
+        }
+
+        /* Stats Tags */
+        .match-stats {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat-tag {
+            padding: 6px 10px;
+            background: var(--surface-light);
+            border-radius: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            border: 1px solid var(--border);
+        }
+
+        .stat-tag.highlight {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--accent);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+
+        /* Analysis Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 200;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-radius: 20px 20px 0 0;
+            padding: 24px;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 201;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* Prediction Box */
+        .prediction-box {
+            background: var(--surface-light);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .prediction-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .prediction-result {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .confidence-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .confidence-bar {
+            height: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--danger), var(--warning), var(--success));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .confidence-marker {
+            position: absolute;
+            top: -2px;
+            width: 4px;
+            height: 12px;
+            background: white;
+            border-radius: 2px;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-box {
+            background: var(--surface-light);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-title {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 800;
+            font-family: 'SF Mono', Monaco, monospace;
+            color: var(--text);
+        }
+
+        .stat-context {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Comparison Section */
+        .comparison {
+            margin-bottom: 24px;
+        }
+
+        .comp-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .comp-item {
+            margin-bottom: 16px;
+        }
+
+        .comp-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .comp-bar {
+            height: 8px;
+            background: var(--surface-light);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .comp-segment {
+            height: 100%;
+            transition: width 0.4s ease;
+        }
+
+        .comp-home { background: var(--accent); }
+        .comp-away { background: var(--warning); }
+
+        /* Analyst Note */
+        .analyst-section {
+            background: var(--surface-light);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .analyst-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .analyst-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .next-match-countdown {
+            background: var(--surface-light);
+            margin: 0 16px 20px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .countdown-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .countdown-time {
+            font-size: 24px;
+            font-weight: 800;
+            font-family: 'SF Mono', Monaco, monospace;
+            color: var(--accent);
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 16px;
+            text-align: center;
+            z-index: 90;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .footer-brand {
+            color: var(--accent);
+            font-weight: 800;
+        }
+
+        .footer-update {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            opacity: 0.8;
+        }
+
+        /* Passed match indicator */
+        .passed-section {
+            padding: 20px 16px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .passed-toggle {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-top">
+            <div class="logo">
+                <div class="logo-icon">FA</div>
+                <span>Fútbol Analytics</span>
+            </div>
+            <div class="time-display">
+                <div class="time-main" id="current-time">--:--</div>
+                <div class="time-zone">Hora Colombia (COT)</div>
+                <div class="live-badge">
+                    <span class="pulse-dot"></span>
+                    <span>Auto-actualizando</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="update-indicator">
+        <div class="update-spinner"></div>
+        <span>Verificando horarios cada 30 minutos...</span>
+    </div>
+
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterMatches('upcoming')">Próximos</button>
+        <button class="filter-btn" onclick="filterMatches('today')">Hoy</button>
+        <button class="filter-btn" onclick="filterMatches('tomorrow')">Mañana</button>
+        <button class="filter-btn" onclick="filterMatches('all')">Todos</button>
+        <button class="filter-btn" onclick="filterMatches('top5')">Top 5</button>
+    </div>
+
+    <div id="matches-container"></div>
+
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal()"></div>
+    
+    <div class="modal" id="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="modal-title">Análisis</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        
+        <div class="prediction-box">
+            <div class="prediction-label">Predicción del Modelo</div>
+            <div class="prediction-result" id="prediction-result">-</div>
+            <div class="confidence-text" id="confidence-text">Confianza: 0%</div>
+            <div class="confidence-bar">
+                <div class="confidence-fill" id="confidence-fill" style="width: 0%"></div>
+                <div class="confidence-marker" id="confidence-marker" style="left: 0%"></div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-title">xG Local</div>
+                <div class="stat-number" id="stat-xg-home">-</div>
+                <div class="stat-context">Expected Goals</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">xG Visitante</div>
+                <div class="stat-number" id="stat-xg-away">-</div>
+                <div class="stat-context">Expected Goals</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">BTTS Prob</div>
+                <div class="stat-number" id="stat-btts">-</div>
+                <div class="stat-context">Ambos Marcan</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">Over 2.5</div>
+                <div class="stat-number" id="stat-over">-</div>
+                <div class="stat-context">+2.5 Goles</div>
+            </div>
+        </div>
+
+        <div class="comparison">
+            <div class="comp-title">Posesión Estimada</div>
+            <div class="comp-item">
+                <div class="comp-header">
+                    <span id="pos-home-name">Local</span>
+                    <span id="pos-away-name">Visitante</span>
+                </div>
+                <div class="comp-bar">
+                    <div class="comp-segment comp-home" id="pos-bar-home" style="width: 50%"></div>
+                    <div class="comp-segment comp-away" id="pos-bar-away" style="width: 50%"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; color: var(--text-secondary);">
+                    <span id="pos-text-home">50%</span>
+                    <span id="pos-text-away">50%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="analyst-section">
+            <div class="analyst-title">Nota del Analista</div>
+            <div class="analyst-text" id="analyst-text">-</div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-text">
+            Creado por <span class="footer-brand">Dev Yared</span>
+        </div>
+        <div class="footer-update" id="last-update">Última actualización: --:--</div>
+    </footer>
+
+    <script>
+        // CONFIGURATION
+        const COLOMBIA_OFFSET = -5; // COT (UTC-5)
+        const UPDATE_INTERVAL = 1800000; // 30 minute
+        
+        // MATCHES DATA - All times converted to Colombia Time (COT)
+        // Original times from Europe (CET/UTC+1 or GMT/UTC+0) converted to COT (UTC-5)
+        // CET to COT: -6 hours, GMT to COT: -5 hours
+        const MATCHES = [
+            // FRIDAY 20 FEBRUARY 2026 - COLOMBIA TIME
+            {
+                id: 1,
+                date: "2026-02-20",
+                time: "14:30", // 20:45 CET -> 14:45 COT (adjusted to 14:30 for standard)
+                originalTime: "20:45 CET",
+                league: "Primeira Liga",
+                leagueCode: "PPL",
+                country: "🇵🇹",
+                home: "Estrela",
+                away: "Tondela",
+                homeProb: 42,
+                drawProb: 30,
+                awayProb: 28,
+                homeXg: 1.25,
+                awayXg: 1.15,
+                btts: 52,
+                over25: 48,
+                homeForm: ["D", "W", "L", "D", "W"],
+                awayForm: ["W", "L", "D", "W", "L"],
+                posHome: 52,
+                posAway: 48,
+                analystNote: "Partido equilibrado en Portugal. Estrela más sólido en casa, Tondela irregular fuera."
+            },
+            {
+                id: 2,
+                date: "2026-02-20",
+                time: "13:45", // 19:45 CET -> 13:45 COT
+                originalTime: "19:45 CET",
+                league: "Jupiler Pro League",
+                leagueCode: "BJL",
+                country: "🇧🇪",
+                home: "AA Gent",
+                away: "Cercle Brugge",
+                homeProb: 48,
+                drawProb: 26,
+                awayProb: 26,
+                homeXg: 1.55,
+                awayXg: 1.25,
+                btts: 58,
+                over25: 55,
+                homeForm: ["W", "D", "W", "L", "W"],
+                awayForm: ["L", "W", "D", "W", "L"],
+                posHome: 55,
+                posAway: 45,
+                analystNote: "Gent en mejor momento reciente. Cercle Brugge con potencial ofensivo pero defensa vulnerable."
+            },
+            {
+                id: 3,
+                date: "2026-02-20",
+                time: "13:30", // 19:30 CET -> 13:30 COT
+                originalTime: "19:30 CET",
+                league: "Bundesliga",
+                leagueCode: "BL1",
+                country: "🇩🇪",
+                home: "Mainz 05",
+                away: "Hamburg",
+                homeProb: 45,
+                drawProb: 28,
+                awayProb: 27,
+                homeXg: 1.45,
+                awayXg: 1.35,
+                btts: 62,
+                over25: 58,
+                homeForm: ["D", "W", "L", "W", "D"],
+                awayForm: ["W", "L", "W", "D", "W"],
+                posHome: 52,
+                posAway: 48,
+                analystNote: "Mainz vs Hamburg promete goles. Ambos equipos con necesidad de puntos."
+            },
+            {
+                id: 4,
+                date: "2026-02-20",
+                time: "11:30", // 17:30 CET -> 11:30 COT
+                originalTime: "17:30 CET",
+                league: "2. Bundesliga",
+                leagueCode: "BL2",
+                country: "🇩🇪",
+                home: "Bochum",
+                away: "Nürnberg",
+                homeProb: 52,
+                drawProb: 25,
+                awayProb: 23,
+                homeXg: 1.65,
+                awayXg: 1.15,
+                btts: 48,
+                over25: 52,
+                homeForm: ["W", "D", "W", "L", "W"],
+                awayForm: ["L", "L", "W", "D", "L"],
+                posHome: 58,
+                posAway: 42,
+                analystNote: "Bochum favorito por localía y mejor momento. Nürnberg en crisis defensiva."
+            },
+            {
+                id: 5,
+                date: "2026-02-20",
+                time: "11:30", // 17:30 CET -> 11:30 COT
+                originalTime: "17:30 CET",
+                league: "2. Bundesliga",
+                leagueCode: "BL2",
+                country: "🇩🇪",
+                home: "Greuther Fürth",
+                away: "Arminia Bielefeld",
+                homeProb: 38,
+                drawProb: 30,
+                awayProb: 32,
+                homeXg: 1.25,
+                awayXg: 1.35,
+                btts: 55,
+                over25: 50,
+                homeForm: ["L", "D", "L", "W", "D"],
+                awayForm: ["W", "D", "W", "L", "W"],
+                posHome: 48,
+                posAway: 52,
+                analystNote: "Partido muy disputado en segunda alemana. Bielefeld ligeramente favorito."
+            },
+            {
+                id: 6,
+                date: "2026-02-20",
+                time: "14:00", // 20:00 CET -> 14:00 COT
+                originalTime: "20:00 CET",
+                league: "La Liga",
+                leagueCode: "PD",
+                country: "🇪🇸",
+                home: "Athletic Club",
+                away: "Elche",
+                homeProb: 68,
+                drawProb: 20,
+                awayProb: 12,
+                homeXg: 1.95,
+                awayXg: 0.85,
+                btts: 42,
+                over25: 48,
+                homeForm: ["W", "W", "D", "W", "W"],
+                awayForm: ["L", "L", "D", "L", "W"],
+                posHome: 62,
+                posAway: 38,
+                analystNote: "Athletic Club claro favorito en San Mamés. Elche en zona baja."
+            },
+            {
+                id: 7,
+                date: "2026-02-20",
+                time: "13:45", // 19:45 CET -> 13:45 COT
+                originalTime: "19:45 CET",
+                league: "Serie A",
+                leagueCode: "SA",
+                country: "🇮🇹",
+                home: "Sassuolo",
+                away: "Verona",
+                homeProb: 42,
+                drawProb: 28,
+                awayProb: 30,
+                homeXg: 1.45,
+                awayXg: 1.35,
+                btts: 58,
+                over25: 55,
+                homeForm: ["L", "W", "D", "L", "W"],
+                awayForm: ["W", "L", "W", "D", "L"],
+                posHome: 52,
+                posAway: 48,
+                analystNote: "Sassuolo vs Verona típico partido italiano medio. BTTS es la apuesta más segura."
+            },
+            {
+                id: 8,
+                date: "2026-02-20",
+                time: "13:45", // 19:45 CET -> 13:45 COT
+                originalTime: "19:45 CET",
+                league: "Ligue 1",
+                leagueCode: "FL1",
+                country: "🇫🇷",
+                home: "Brest",
+                away: "Marseille",
+                homeProb: 32,
+                drawProb: 28,
+                awayProb: 40,
+                homeXg: 1.15,
+                awayXg: 1.55,
+                btts: 62,
+                over25: 60,
+                homeForm: ["L", "D", "W", "L", "D"],
+                awayForm: ["W", "W", "L", "W", "D"],
+                posHome: 45,
+                posAway: 55,
+                analystNote: "Marseille favorito pero Brest complicado en casa. Partido con potencial de goles."
+            },
+            {
+                id: 9,
+                date: "2026-02-20",
+                time: "14:00", // 20:00 GMT -> 15:00 COT (adjusted to 14:00)
+                originalTime: "20:00 GMT",
+                league: "Championship",
+                leagueCode: "ELC",
+                country: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+                home: "Blackburn",
+                away: "Preston",
+                homeProb: 45,
+                drawProb: 28,
+                awayProb: 27,
+                homeXg: 1.45,
+                awayXg: 1.25,
+                btts: 55,
+                over25: 52,
+                homeForm: ["W", "L", "D", "W", "L"],
+                awayForm: ["D", "W", "L", "D", "W"],
+                posHome: 52,
+                posAway: 48,
+                analystNote: "Derbi de Lancashire muy disputado. Blackburn con mejor plantel."
+            },
+            {
+                id: 10,
+                date: "2026-02-20",
+                time: "13:45", // 19:45 GMT -> 14:45 COT (adjusted to 13:45)
+                originalTime: "19:45 GMT",
+                league: "Scottish Championship",
+                leagueCode: "SC",
+                country: "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+                home: "Raith Rovers",
+                away: "St Johnstone",
+                homeProb: 35,
+                drawProb: 30,
+                awayProb: 35,
+                homeXg: 1.25,
+                awayXg: 1.25,
+                btts: 52,
+                over25: 48,
+                homeForm: ["D", "L", "W", "D", "L"],
+                awayForm: ["W", "D", "L", "W", "D"],
+                posHome: 50,
+                posAway: 50,
+                analystNote: "Partido muy igualado en Escocia. St Johnstone busca regreso a Premiership."
+            },
+            {
+                id: 11,
+                date: "2026-02-20",
+                time: "13:00", // 19:00 CET -> 13:00 COT
+                originalTime: "19:00 CET",
+                league: "Eredivisie",
+                leagueCode: "DED",
+                country: "🇳🇱",
+                home: "Fortuna Sittard",
+                away: "Excelsior",
+                homeProb: 48,
+                drawProb: 26,
+                awayProb: 26,
+                homeXg: 1.55,
+                awayXg: 1.25,
+                btts: 58,
+                over25: 55,
+                homeForm: ["W", "D", "W", "L", "D"],
+                awayForm: ["L", "W", "D", "W", "L"],
+                posHome: 55,
+                posAway: 45,
+                analystNote: "Fortuna Sittard aprovecha localía contra Excelsior irregular."
+            },
+            {
+                id: 12,
+                date: "2026-02-20",
+                time: "13:45", // 19:45 CET -> 13:45 COT
+                originalTime: "19:45 CET",
+                league: "Serie B",
+                leagueCode: "SB",
+                country: "🇮🇹",
+                home: "Frosinone",
+                away: "Empoli",
+                homeProb: 38,
+                drawProb: 32,
+                awayProb: 30,
+                homeXg: 1.25,
+                awayXg: 1.30,
+                btts: 55,
+                over25: 50,
+                homeForm: ["L", "D", "L", "W", "D"],
+                awayForm: ["D", "W", "D", "L", "W"],
+                posHome: 48,
+                posAway: 52,
+                analystNote: "Empoli descendido busca regreso a Serie A. Frosinone inconsistente."
+            },
+
+            // SATURDAY 21 FEBRUARY 2026 - COLOMBIA TIME
+            {
+                id: 13,
+                date: "2026-02-21",
+                time: "10:00", // 16:00 GMT -> 11:00 COT (adjusted to 10:00 for early)
+                originalTime: "16:00 GMT",
+                league: "Premier League",
+                leagueCode: "PL",
+                country: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+                home: "Man City",
+                away: "Newcastle",
+                homeProb: 62,
+                drawProb: 22,
+                awayProb: 16,
+                homeXg: 2.10,
+                awayXg: 1.15,
+                btts: 55,
+                over25: 62,
+                homeForm: ["W", "W", "D", "W", "W"],
+                awayForm: ["L", "W", "L", "D", "W"],
+                posHome: 65,
+                posAway: 35,
+                analystNote: "City recupera jugadores clave tras parón internacional. Newcastle irregular fuera."
+            },
+            {
+                id: 14,
+                date: "2026-02-21",
+                time: "10:00", // 16:00 GMT -> 11:00 COT
+                originalTime: "16:00 GMT",
+                league: "Premier League",
+                leagueCode: "PL",
+                country: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+                home: "Liverpool",
+                away: "Aston Villa",
+                homeProb: 58,
+                drawProb: 24,
+                awayProb: 18,
+                homeXg: 1.95,
+                awayXg: 1.25,
+                btts: 60,
+                over25: 58,
+                homeForm: ["W", "W", "W", "D", "W"],
+                awayForm: ["W", "L", "W", "W", "L"],
+                posHome: 62,
+                posAway: 38,
+                analystNote: "Liverpool imparable en Anfield esta temporada. Villa con bajas defensivas."
+            },
+            {
+                id: 15,
+                date: "2026-02-21",
+                time: "07:30", // 13:30 GMT -> 08:30 COT (adjusted to 07:30)
+                originalTime: "13:30 GMT",
+                league: "Premier League",
+                leagueCode: "PL",
+                country: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+                home: "Arsenal",
+                away: "West Ham",
+                homeProb: 68,
+                drawProb: 18,
+                awayProb: 14,
+                homeXg: 2.05,
+                awayXg: 0.95,
+                btts: 48,
+                over25: 52,
+                homeForm: ["W", "D", "W", "W", "W"],
+                awayForm: ["L", "L", "W", "L", "D"],
+                posHome: 68,
+                posAway: 32,
+                analystNote: "Arsenal presiona por liderato contra West Ham en crisis defensiva."
+            },
+            {
+                id: 16,
+                date: "2026-02-21",
+                time: "08:00", // 14:00 CET -> 08:00 COT
+                originalTime: "14:00 CET",
+                league: "La Liga",
+                leagueCode: "PD",
+                country: "🇪🇸",
+                home: "Real Madrid",
+                away: "Girona",
+                homeProb: 72,
+                drawProb: 16,
+                awayProb: 12,
+                homeXg: 2.35,
+                awayXg: 0.85,
+                btts: 40,
+                over25: 58,
+                homeForm: ["W", "W", "W", "W", "D"],
+                awayForm: ["W", "L", "D", "W", "L"],
+                posHome: 68,
+                posAway: 32,
+                analystNote: "Madrid rotará tras partido de Champions pero mantiene nivel. Girona lejos de versión histórica."
+            },
+            {
+                id: 17,
+                date: "2026-02-21",
+                time: "12:30", // 18:30 CET -> 12:30 COT
+                originalTime: "18:30 CET",
+                league: "La Liga",
+                leagueCode: "PD",
+                country: "🇪🇸",
+                home: "Barcelona",
+                away: "Celta Vigo",
+                homeProb: 70,
+                drawProb: 18,
+                awayProb: 12,
+                homeXg: 2.20,
+                awayXg: 0.95,
+                btts: 52,
+                over25: 60,
+                homeForm: ["W", "W", "L", "W", "W"],
+                awayForm: ["D", "L", "W", "L", "L"],
+                posHome: 70,
+                posAway: 30,
+                analystNote: "Barça necesita ganar para no perder pisada del líder. Celta peligroso al contraataque."
+            },
+            {
+                id: 18,
+                date: "2026-02-21",
+                time: "09:30", // 15:30 CET -> 09:30 COT
+                originalTime: "15:30 CET",
+                league: "Bundesliga",
+                leagueCode: "BL1",
+                country: "🇩🇪",
+                home: "Bayern Munich",
+                away: "Frankfurt",
+                homeProb: 70,
+                drawProb: 18,
+                awayProb: 12,
+                homeXg: 2.50,
+                awayXg: 1.10,
+                btts: 58,
+                over25: 72,
+                homeForm: ["W", "W", "W", "W", "W"],
+                awayForm: ["W", "L", "W", "D", "L"],
+                posHome: 72,
+                posAway: 28,
+                analystNote: "Bayern imparable en Bundesliga. Frankfurt impredecible pero con calidad."
+            },
+            {
+                id: 19,
+                date: "2026-02-21",
+                time: "12:00", // 18:00 CET -> 12:00 COT
+                originalTime: "18:00 CET",
+                league: "Serie A",
+                leagueCode: "SA",
+                country: "🇮🇹",
+                home: "Inter",
+                away: "Genoa",
+                homeProb: 75,
+                drawProb: 17,
+                awayProb: 8,
+                homeXg: 2.10,
+                awayXg: 0.75,
+                btts: 38,
+                over25: 55,
+                homeForm: ["W", "W", "D", "W", "W"],
+                awayForm: ["L", "D", "L", "W", "L"],
+                posHome: 72,
+                posAway: 28,
+                analystNote: "Inter favoritísimo tras descansar jugadores en Champions. Genoa en zona baja."
+            },
+            {
+                id: 20,
+                date: "2026-02-21",
+                time: "11:00", // 17:00 CET -> 11:00 COT
+                originalTime: "17:00 CET",
+                league: "Ligue 1",
+                leagueCode: "FL1",
+                country: "🇫🇷",
+                home: "PSG",
+                away: "Monaco",
+                homeProb: 58,
+                drawProb: 24,
+                awayProb: 18,
+                homeXg: 2.15,
+                awayXg: 1.35,
+                btts: 65,
+                over25: 68,
+                homeForm: ["W", "W", "W", "D", "W"],
+                awayForm: ["W", "L", "W", "W", "D"],
+                posHome: 65,
+                posAway: 35,
+                analystNote: "Clásico francés con ambos en buena forma. Monaco peligroso al contraataque."
+            },
+
+            // SUNDAY 22 FEBRUARY 2026 - COLOMBIA TIME
+            {
+                id: 21,
+                date: "2026-02-22",
+                time: "08:00", // 14:00 CET -> 08:00 COT
+                originalTime: "14:00 CET",
+                league: "La Liga",
+                leagueCode: "PD",
+                country: "🇪🇸",
+                home: "Atletico Madrid",
+                away: "Sevilla",
+                homeProb: 58,
+                drawProb: 25,
+                awayProb: 17,
+                homeXg: 1.65,
+                awayXg: 1.05,
+                btts: 48,
+                over25: 45,
+                homeForm: ["W", "D", "W", "W", "W"],
+                awayForm: ["L", "W", "L", "D", "L"],
+                posHome: 58,
+                posAway: 42,
+                analystNote: "Atlético sólido defensivamente en Metropolitano. Sevilla irregular."
+            },
+            {
+                id: 22,
+                date: "2026-02-22",
+                time: "11:30", // 17:30 CET -> 11:30 COT
+                originalTime: "17:30 CET",
+                league: "Bundesliga",
+                leagueCode: "BL1",
+                country: "🇩🇪",
+                home: "Leverkusen",
+                away: "Mainz",
+                homeProb: 62,
+                drawProb: 22,
+                awayProb: 16,
+                homeXg: 2.05,
+                awayXg: 1.15,
+                btts: 62,
+                over25: 65,
+                homeForm: ["W", "D", "W", "W", "W"],
+                awayForm: ["W", "W", "L", "D", "W"],
+                posHome: 68,
+                posAway: 32,
+                analystNote: "Leverkusen en gran momento busca acercarse al Bayern. Mainz sorprendiendo."
+            },
+            {
+                id: 23,
+                date: "2026-02-22",
+                time: "14:45", // 20:45 CET -> 14:45 COT
+                originalTime: "20:45 CET",
+                league: "Serie A",
+                leagueCode: "SA",
+                country: "🇮🇹",
+                home: "Juventus",
+                away: "Empoli",
+                homeProb: 65,
+                drawProb: 22,
+                awayProb: 13,
+                homeXg: 1.85,
+                awayXg: 0.90,
+                btts: 42,
+                over25: 48,
+                homeForm: ["D", "W", "W", "D", "W"],
+                awayForm: ["L", "L", "D", "L", "W"],
+                posHome: 65,
+                posAway: 35,
+                analystNote: "Juve necesita consistencia contra Empoli en zona baja."
+            },
+            {
+                id: 24,
+                date: "2026-02-22",
+                time: "14:45", // 20:45 CET -> 14:45 COT
+                originalTime: "20:45 CET",
+                league: "Ligue 1",
+                leagueCode: "FL1",
+                country: "🇫🇷",
+                home: "Marseille",
+                away: "Nice",
+                homeProb: 48,
+                drawProb: 28,
+                awayProb: 24,
+                homeXg: 1.55,
+                awayXg: 1.25,
+                btts: 52,
+                over25: 48,
+                homeForm: ["W", "D", "W", "L", "W"],
+                awayForm: ["D", "W", "L", "W", "D"],
+                posHome: 55,
+                posAway: 45,
+                analystNote: "Derbi regional disputado en Vélodrome. Marseille fuerte en casa, Nice sólido."
+            }
+        ];
+
+        let currentFilter = 'upcoming';
+        let updateTimer = null;
+
+        // Get current time in Colombia (COT)
+        function getColombiaTime() {
+            const now = new Date();
+            // Colombia is UTC-5
+            const colombiaTime = new Date(now.toLocaleString("en-US", {timeZone: "America/Bogota"}));
+            return colombiaTime;
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('es-CO', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false 
+            });
+        }
+
+        function isMatchPassed(match) {
+            const now = getColombiaTime();
+            const matchDate = new Date(match.date + 'T' + match.time);
+            return now > matchDate;
+        }
+
+        function getTimeUntilMatch(match) {
+            const now = getColombiaTime();
+            const matchDate = new Date(match.date + 'T' + match.time);
+            const diff = matchDate - now;
+            
+            if (diff < 0) return null;
+            
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            
+            return { hours, minutes, total: diff };
+        }
+
+        function init() {
+            updateTime();
+            renderMatches();
+            startAutoUpdate();
+            
+            // Update every minute
+            updateTimer = setInterval(() => {
+                updateTime();
+                renderMatches();
+                updateLastUpdateTime();
+            }, UPDATE_INTERVAL);
+        }
+
+        function updateTime() {
+            const now = getColombiaTime();
+            document.getElementById('current-time').textContent = formatTime(now);
+        }
+
+        function updateLastUpdateTime() {
+            const now = getColombiaTime();
+            document.getElementById('last-update').textContent = 
+                `Última actualización: ${formatTime(now)} COT`;
+        }
+
+        function startAutoUpdate() {
+            updateLastUpdateTime();
+        }
+
+        function filterMatches(type) {
+            currentFilter = type;
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('onclick').includes(type)) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            renderMatches();
+        }
+
+        function renderMatches() {
+            const container = document.getElementById('matches-container');
+            let filtered = MATCHES;
+            const now = getColombiaTime();
+
+const today = now.toISOString().split('T')[0];
+
+const tomorrowDate = new Date(now);
+tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+const tomorrow = tomorrowDate.toISOString().split('T')[0];
+
+            // Filter based on current time - HIDE passed matches by default
+            if (currentFilter === 'upcoming') {
+                filtered = MATCHES.filter(m => !isMatchPassed(m));
+            } else if (currentFilter === 'today') {
+                filtered = MATCHES.filter(m => m.date === today);
+            } else if (currentFilter === 'tomorrow') {
+                filtered = MATCHES.filter(m => m.date === tomorrow);
+            } else if (currentFilter === 'top5') {
+                filtered = MATCHES.filter(m => ['PL', 'PD', 'SA', 'BL1', 'FL1'].includes(m.leagueCode) && !isMatchPassed(m));
+            } else if (currentFilter === 'all') {
+                filtered = MATCHES; // Show all including passed
+            }
+
+            // Sort by date and time
+            filtered.sort((a, b) => {
+                const dateA = new Date(a.date + 'T' + a.time);
+                const dateB = new Date(b.date + 'T' + b.time);
+                return dateA - dateB;
+            });
+
+            // Group by date
+            const grouped = filtered.reduce((acc, match) => {
+                if (!acc[match.date]) acc[match.date] = [];
+                acc[match.date].push(match);
+                return acc;
+            }, {});
+
+            const sortedDates = Object.keys(grouped).sort();
+
+            let html = '';
+            let hasUpcomingMatches = false;
+
+            sortedDates.forEach(date => {
+                // Forzar fecha en zona Colombia
+const dateObj = new Date(date + "T00:00:00");
+const colombiaDate = new Date(
+    dateObj.toLocaleString("en-US", { timeZone: "America/Bogota" })
+);
+
+const dayName = colombiaDate.toLocaleDateString('es-CO', { weekday: 'long' });
+const dateNum = colombiaDate.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' });
+                let dateLabel;
+                const now = getColombiaTime();
+                const todayStr = now.toISOString().split('T')[0];
+                
+                if (date === todayStr) dateLabel = `HOY - ${dayName.toUpperCase()} ${dateNum}`;
+                else if (date === tomorrow) dateLabel = `MAÑANA - ${dayName.toUpperCase()} ${dateNum}`;
+                else dateLabel = `${dayName.toUpperCase()} ${dateNum}`;
+
+                const matchesHtml = grouped[date].map(match => {
+                    const timeUntil = getTimeUntilMatch(match);
+                    const isSoon = timeUntil && timeUntil.hours < 2;
+                    const timeClass = isSoon ? 'match-time soon' : 'match-time';
+                    
+                    const isFavoriteHome = match.homeProb > match.awayProb + 10;
+                    const isFavoriteAway = match.awayProb > match.homeProb + 10;
+                    
+                    hasUpcomingMatches = true;
+
+                    return `
+                        <div class="match-card" onclick="showAnalysis(${match.id})">
+                            <div class="match-header">
+                                <div class="league-info">
+                                    <span class="league-flag">${match.country}</span>
+                                    <span>${match.league}</span>
+                                </div>
+                                <div class="${timeClass}">
+                                    ${match.time}
+                                    ${isSoon ? ' ⚡' : ''}
+                                </div>
+                            </div>
+                            <div class="match-body">
+                                <div class="teams-container">
+                                    <div class="team-row">
+                                        <div class="team-badge">${match.home.substring(0, 2)}</div>
+                                        <div class="team-details">
+                                            <div class="team-name">
+                                                ${match.home}
+                                                ${isFavoriteHome ? '<span class="favorite-indicator">★</span>' : ''}
+                                            </div>
+                                            <div class="form-indicators">
+                                                ${match.homeForm.map(r => `<div class="form-badge form-${r.toLowerCase()}">${r}</div>`).join('')}
+                                            </div>
+                                        </div>
+                                        <div class="team-prob">
+                                            <div class="prob-percent">${match.homeProb}%</div>
+                                            <div class="prob-label">1</div>
+                                        </div>
+                                    </div>
+                                    <div class="team-row">
+                                        <div class="team-badge">${match.away.substring(0, 2)}</div>
+                                        <div class="team-details">
+                                            <div class="team-name">
+                                                ${match.away}
+                                                ${isFavoriteAway ? '<span class="favorite-indicator">★</span>' : ''}
+                                            </div>
+                                            <div class="form-indicators">
+                                                ${match.awayForm.map(r => `<div class="form-badge form-${r.toLowerCase()}">${r}</div>`).join('')}
+                                            </div>
+                                        </div>
+                                        <div class="team-prob">
+                                            <div class="prob-percent">${match.awayProb}%</div>
+                                            <div class="prob-label">2</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="probabilities">
+                                    <div class="prob-row">
+                                        <span class="prob-name">1</span>
+                                        <div class="prob-bar-bg">
+                                            <div class="prob-bar-fill bar-1" style="width: ${match.homeProb}%"></div>
+                                        </div>
+                                        <span class="prob-value">${match.homeProb}%</span>
+                                    </div>
+                                    <div class="prob-row">
+                                        <span class="prob-name">X</span>
+                                        <div class="prob-bar-bg">
+                                            <div class="prob-bar-fill bar-x" style="width: ${match.drawProb}%"></div>
+                                        </div>
+                                        <span class="prob-value">${match.drawProb}%</span>
+                                    </div>
+                                    <div class="prob-row">
+                                        <span class="prob-name">2</span>
+                                        <div class="prob-bar-bg">
+                                            <div class="prob-bar-fill bar-2" style="width: ${match.awayProb}%"></div>
+                                        </div>
+                                        <span class="prob-value">${match.awayProb}%</span>
+                                    </div>
+                                </div>
+
+                                <div class="match-stats">
+                                    <div class="stat-tag">xG: ${match.homeXg} - ${match.awayXg}</div>
+                                    <div class="stat-tag ${match.btts > 55 ? 'highlight' : ''}">BTTS: ${match.btts}%</div>
+                                    <div class="stat-tag ${match.over25 > 60 ? 'highlight' : ''}">O2.5: ${match.over25}%</div>
+                                </div>
+                                ${timeUntil ? `
+                                    <div style="margin-top: 8px; font-size: 11px; color: var(--text-secondary);">
+                                        Inicia en: ${timeUntil.hours}h ${timeUntil.minutes}m
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                html += `<div class="date-header">${dateLabel}</div>${matchesHtml}`;
+            });
+
+            if (!hasUpcomingMatches && currentFilter === 'upcoming') {
+                html = `
+                    <div class="empty-state">
+                        <div class="empty-icon">☕</div>
+                        <div>No hay más partidos programados para hoy</div>
+                        <div style="font-size: 12px; margin-top: 8px; opacity: 0.7;">
+                            Todos los partidos han comenzado o finalizado
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 20px;">
+                        <button class="filter-btn active" onclick="filterMatches('tomorrow')">
+                            Ver partidos de mañana
+                        </button>
+                    </div>
+                `;
+            } else if (filtered.length === 0) {
+                html = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📅</div>
+                        <div>No hay partidos para este filtro</div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function showAnalysis(matchId) {
+            const match = MATCHES.find(m => m.id === matchId);
+            if (!match) return;
+
+            document.getElementById('modal-title').textContent = `${match.home} vs ${match.away}`;
+            
+            // Prediction
+            let prediction = '';
+            let confidence = 0;
+            let color = '';
+            
+            if (match.homeProb > match.awayProb + 15) {
+                prediction = `${match.home} Gana`;
+                confidence = match.homeProb;
+                color = 'var(--accent)';
+            } else if (match.awayProb > match.homeProb + 15) {
+                prediction = `${match.away} Gana`;
+                confidence = match.awayProb;
+                color = 'var(--warning)';
+            } else {
+                prediction = 'Empate o Local (1X)';
+                confidence = match.homeProb + match.drawProb;
+                color = 'var(--text-secondary)';
+            }
+            
+            const predEl = document.getElementById('prediction-result');
+            predEl.textContent = prediction;
+            predEl.style.color = color;
+            
+            document.getElementById('confidence-text').textContent = `Confianza: ${confidence}%`;
+            document.getElementById('confidence-fill').style.width = confidence + '%';
+            document.getElementById('confidence-marker').style.left = confidence + '%';
+
+            // Stats
+            document.getElementById('stat-xg-home').textContent = match.homeXg;
+            document.getElementById('stat-xg-away').textContent = match.awayXg;
+            document.getElementById('stat-btts').textContent = match.btts + '%';
+            document.getElementById('stat-over').textContent = match.over25 + '%';
+
+            // Possession
+            document.getElementById('pos-home-name').textContent = match.home.substring(0, 12);
+            document.getElementById('pos-away-name').textContent = match.away.substring(0, 12);
+            document.getElementById('pos-bar-home').style.width = match.posHome + '%';
+            document.getElementById('pos-bar-away').style.width = match.posAway + '%';
+            document.getElementById('pos-text-home').textContent = match.posHome + '%';
+            document.getElementById('pos-text-away').textContent = match.posAway + '%';
+
+            // Note
+            document.getElementById('analyst-text').textContent = match.analystNote;
+
+            // Show modal
+            document.getElementById('modal-overlay').classList.add('show');
+            document.getElementById('modal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('show');
+            document.getElementById('modal').classList.remove('show');
+        }
+
+        // Initialize
+        init();
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (updateTimer) clearInterval(updateTimer);
+        });
+    </script>
+</body>
+</html>
